@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1320">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./Images/icon-192.jpg">
+<title>MARHAV — Système Domotique & Assistant</title>
+<style>
+:root{
+  --bg:#0b1320;
+  --surface:#121d2f;
+  --surface-hover:#17253b;
+  --surface-alt:#0e1726;
+  --border:#22334d;
+  --border-strong:#334c70;
+  --text:#f1f5f9;
+  --muted:#94a3b8;
+  --accent:#38bdf8;
+  --accent-dim:rgba(56, 189, 248, 0.14);
+  --green:#10b981;
+  --amber:#f59e0b;
+  --red:#ef4444;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0}
+a{color:inherit;text-decoration:none}
+
+.app{max-width:1240px;margin:0 auto;padding:18px 20px 36px}
+
+/* EN-TÊTE SOBRE */
+header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  border-bottom:1px solid var(--border);
+  padding-bottom:14px;
+  margin-bottom:14px;
+  flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:38px;height:38px;border-radius:8px;
+  background:var(--surface);border:1px solid var(--border-strong);
+  color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:17px;
+  letter-spacing:1px;
+}
+.brand h1{font-size:18px;margin:0;letter-spacing:2.5px;font-weight:800}
+.brand small{color:var(--muted);display:block;font-size:12px;margin-top:1px}
+
+.top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.status-chip{
+  background:var(--surface);border:1px solid var(--border);
+  padding:6px 11px;border-radius:6px;font-size:12px;color:var(--muted);
+  display:inline-flex;align-items:center;gap:7px;
+  transition:border-color .15s, background .15s;
+}
+a.status-chip:hover{border-color:var(--accent);background:var(--surface-hover)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--amber)}
+.dot.online{background:var(--green)}
+
+/* NAVIGATION HORIZONTALE COMPLÈTE SOULIGNÉE */
+nav{
+  display:flex;
+  align-items:center;
+  gap:20px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:22px;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+nav::-webkit-scrollbar{display:none}
+.navbtn{
+  background:transparent !important;
+  color:var(--muted);
+  padding:10px 2px 12px;
+  font-size:13px;
+  font-weight:500;
+  white-space:nowrap;
+  border-bottom:2px solid transparent;
+  transition:color .15s, border-color .15s;
+}
+.navbtn:hover{color:var(--text)}
+.navbtn.active{
+  color:#ffffff;
+  font-weight:600;
+  border-bottom:2px solid var(--accent);
+}
+
+/* PAGES */
+.page{display:none}
+.page.active{display:block;animation:fadeIn .15s ease}
+@keyframes fadeIn{from{opacity:.6}to{opacity:1}}
+
+/* FENÊTRES MODULAIRES */
+.win-grid{display:grid;grid-template-columns:repeat(12, 1fr);gap:14px}
+.col-12{grid-column:span 12}
+.col-8{grid-column:span 8}
+.col-7{grid-column:span 7}
+.col-6{grid-column:span 6}
+.col-5{grid-column:span 5}
+.col-4{grid-column:span 4}
+.col-3{grid-column:span 3}
+
+.window{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:18px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  transition:border-color .15s, background .15s;
+}
+.window.interactive{cursor:pointer}
+.window.interactive:hover{
+  border-color:var(--border-strong);
+  background:var(--surface-hover);
+}
+.win-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-bottom:12px;
+}
+.win-title{
+  font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);
+}
+.win-badge{
+  font-size:11px;padding:3px 8px;border-radius:4px;
+  background:var(--surface-alt);border:1px solid var(--border);color:var(--muted);
+}
+.win-badge.live{color:var(--green);border-color:rgba(16,185,129,0.35)}
+.win-badge.warn{color:var(--amber);border-color:rgba(245,158,11,0.35)}
+.win-badge.alert{color:#fca5a5;border-color:var(--red);background:rgba(239,68,68,0.15)}
+
+.big-metric{
+  font-size:38px;font-weight:800;letter-spacing:-1px;line-height:1.1;margin:4px 0 6px;color:#ffffff;
+}
+.big-metric span{font-size:20px;font-weight:600;color:var(--muted)}
+.sub-text{font-size:12.5px;color:var(--muted);line-height:1.55}
+
+/* HERO PRÉSENTATION & SCHÉMA BOÎTIER */
+.hero-win{
+  background:linear-gradient(180deg, #132036 0%, #0f192b 100%);
+  border:1px solid var(--border-strong);
+}
+.hero-title{font-size:21px;font-weight:750;margin:0 0 8px;color:#fff}
+.hero-desc{font-size:13.5px;color:#cbd5e1;line-height:1.6;max-width:740px;margin:0}
+
+.hardware-box{
+  margin-top:16px;
+  background:var(--surface-alt);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:14px;
+  display:grid;
+  grid-template-columns:160px 1fr;
+  gap:16px;
+  align-items:center;
+}
+.hw-visual{
+  background:#09101c;
+  border:1px solid var(--border-strong);
+  border-radius:6px;
+  padding:14px 10px;
+  text-align:center;
+}
+.hw-led{
+  display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 8px var(--accent);margin-bottom:6px;
+}
+.hw-specs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hw-spec-item{background:var(--surface);border:1px solid var(--border);padding:8px 10px;border-radius:6px;font-size:11.5px}
+.hw-spec-item b{display:block;color:var(--accent);font-size:11px;margin-bottom:2px}
+
+/* GRAND ESPACE AUDIO INTERACTIF */
+.audio-dock{
+  background:var(--surface-alt);
+  border:1px solid var(--border-strong);
+  border-radius:10px;
+  padding:20px;
+  text-align:center;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+}
+.big-mic-btn{
+  width:100%;
+  min-height:94px;
+  border-radius:8px;
+  background:#15253d;
+  border:1px solid var(--accent);
+  color:#ffffff;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  transition:background .15s, transform .1s;
+}
+.big-mic-btn:hover{background:#1b304f}
+.big-mic-btn:active{transform:scale(0.99)}
+.big-mic-btn.recording{
+  background:rgba(239, 68, 68, 0.18);
+  border-color:var(--red);
+}
+.mic-icon-lg{font-size:26px}
+.mic-label{font-size:14px;font-weight:700}
+.mic-hint{font-size:11.5px;color:var(--muted)}
+
+/* LISTES & INTERRUPTEURS */
+.row-item{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:11px 0;border-bottom:1px solid var(--border);
+}
+.row-item:last-child{border-bottom:0;padding-bottom:0}
+.row-item:first-child{padding-top:0}
+.item-title{font-size:13.5px;font-weight:600;color:#f8fafc}
+.item-sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+
+.switch{
+  width:44px;height:24px;border-radius:4px;background:#1e293b;border:1px solid var(--border-strong);
+  padding:2px;transition:.15s;flex-shrink:0;position:relative;
+}
+.switch:after{
+  content:"";display:block;width:18px;height:18px;border-radius:2px;
+  background:#94a3b8;transition:.15s;
+}
+.switch.on{background:rgba(56,189,248,0.2);border-color:var(--accent)}
+.switch.on:after{transform:translateX(20px);background:var(--accent)}
+
+/* JAUGES COMPTEURS */
+.meter-bar{
+  width:100%;height:8px;background:var(--surface-alt);border:1px solid var(--border);
+  border-radius:4px;overflow:hidden;margin:10px 0 6px;
+}
+.meter-fill{height:100%;background:var(--accent);transition:width .3s}
+.meter-fill.water{background:#0ea5e9}
+.meter-fill.power{background:var(--green)}
+
+/* BOUTONS & CHAMPS */
+.btn{
+  background:#18273f;border:1px solid var(--border-strong);color:var(--text);
+  padding:8px 13px;border-radius:6px;font-size:12.5px;font-weight:600;
+  display:inline-flex;align-items:center;gap:6px;
+  transition:background .15s;
+}
+.btn:hover{background:#1f3252}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#061224}
+.btn.primary:hover{background:#7dd3fc}
+
+.input{
+  width:100%;background:var(--surface-alt);border:1px solid var(--border-strong);
+  border-radius:6px;padding:10px 12px;color:#fff;font-size:13.5px;outline:none;
+}
+.input:focus{border-color:var(--accent)}
+
+/* FENÊTRE RAPPORT JOURNALIER */
+.report-box{
+  background:var(--surface-alt);
+  border:1px solid var(--border-strong);
+  border-left:3px solid var(--accent);
+  border-radius:6px;
+  padding:14px;
+  font-size:13.5px;
+  line-height:1.65;
+  color:#e2e8f0;
+}
+
+/* BLOCS CODE / API */
+.code-block{
+  background:#09101c;
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:12px;
+  font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size:12px;
+  color:#7dd3fc;
+  overflow-x:auto;
+  line-height:1.5;
+}
+
+/* CHAT ASSISTANT */
+.chat-feed{
+  height:300px;overflow-y:auto;background:var(--surface-alt);
+  border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:12px;
+}
+.bubble{max-width:82%;padding:10px 13px;border-radius:8px;margin-bottom:10px;font-size:13.5px;line-height:1.5}
+.bubble.bot{background:var(--surface);border:1px solid var(--border)}
+.bubble.user{background:#173254;border:1px solid var(--accent);margin-left:auto}
+
+/* BANDEAU ALERTE PRÉSENCE & NOTIFICATION MESSAGE */
+.presence-strip{
+  display:none;align-items:center;justify-content:space-between;gap:12px;
+  background:rgba(239,68,68,0.14);border:1px solid var(--red);border-radius:8px;
+  padding:11px 15px;margin-bottom:16px;font-size:13px;
+}
+.presence-strip.active{display:flex}
+
+.toast-banner{
+  position:fixed;bottom:20px;right:20px;z-index:999;
+  background:#15253d;border:1px solid var(--accent);color:#fff;
+  padding:12px 16px;border-radius:8px;font-size:13px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.45);
+  display:none;align-items:center;gap:10px;max-width:360px;
+}
+.toast-banner.show{display:flex;animation:fadeIn .15s ease}
+
+/* MODALE CONFIRMATION SUPPRESSION BASE */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(5,10,18,0.75);z-index:1000;
+  display:none;align-items:center;justify-content:center;padding:16px;
+}
+.modal-backdrop.open{display:flex}
+.modal-card{
+  background:var(--surface);border:1px solid var(--border-strong);
+  border-radius:10px;padding:20px;max-width:400px;width:100%;
+}
+
+footer{
+  margin-top:28px;padding-top:14px;border-top:1px solid var(--border);
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  color:var(--muted);font-size:11.5px;
+}
+
+@media(max-width:900px){
+  .col-8,.col-7,.col-6,.col-5,.col-4,.col-3{grid-column:span 12}
+  .hardware-box{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .app{padding:14px}
+  .hw-specs{grid-template-columns:1fr}
+  .big-metric{font-size:32px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- EN-TÊTE -->
+  <header>
+    <div class="brand">
+      <div class="logo">MH</div>
+      <div>
+        <h1>MARHAV</h1>
+        <small data-i18n="tagline">Système de gestion domestique & assistant vocal</small>
+      </div>
+    </div>
+    <div class="top-actions">
+      <select class="status-chip" id="langSelect" onchange="setLanguage(this.value)" style="cursor:pointer;color:#f1f5f9">
+        <option value="fr">Langue : Français</option>
+        <option value="ln">Monoko : Lingala</option>
+        <option value="en">Language : English</option>
+      </select>
+      <a class="status-chip" id="userChip" href="#page-compte" onclick="showPage('compte')" title="Cliquer pour inscrire ou gérer un compte utilisateur" style="color:#f1f5f9">
+        👤 <span id="headerUserName">Invité</span>
+      </a>
+      <div class="status-chip" id="connChip"><span class="dot" id="connDot"></span><span id="connText" data-i18n="conn_wait">ESP32 en attente</span></div>
+      <div class="status-chip" id="clock">--:--</div>
+    </div>
+  </header>
+
+  <!-- ALERTE PRÉSENCE DEVANT LA MAISON -->
+  <div class="presence-strip" id="presenceAlert">
+    <div><strong>ALERTE ENTRÉE :</strong> <span data-i18n="presence_msg">Une présence est détectée devant la maison</span> (<span id="presenceHour">--:--</span>).</div>
+    <button class="btn" onclick="dismissPresence()" data-i18n="close">Fermer</button>
+  </div>
+
+  <!-- NAVIGATION HORIZONTALE COMPLÈTE PAR SOULIGNEMENT (10 LIENS) -->
+  <nav aria-label="Menu principal">
+    <a class="navbtn active" data-page="accueil" href="#page-accueil" data-i18n="nav_home">Accueil</a>
+    <a class="navbtn" data-page="projet" href="#page-projet" data-i18n="nav_proj">Présentation du projet</a>
+    <a class="navbtn" data-page="vocal" href="#page-vocal" data-i18n="nav_voice">Espace Vocal & IA</a>
+    <a class="navbtn" data-page="programmes" href="#page-programmes" data-i18n="nav_prog">Programmes</a>
+    <a class="navbtn" data-page="compteurs" href="#page-compteurs" data-i18n="nav_meters">Maison, Eau & Courant</a>
+    <a class="navbtn" data-page="meteo" href="#page-meteo" data-i18n="nav_weather">Météo Kinshasa</a>
+    <a class="navbtn" data-page="compte" href="#page-compte" data-i18n="nav_account">Compte & Base</a>
+    <a class="navbtn" data-page="api" href="#page-api" data-i18n="nav_api">Connexion API</a>
+    <a class="navbtn" data-page="apropos" href="#page-apropos" data-i18n="nav_about">À propos</a>
+    <a class="navbtn" data-page="systeme" href="#page-systeme" data-i18n="nav_sys">Paramètres</a>
+  </nav>
+
+  <main>
+
+    <!-- =========================================================
+         1. PAGE D'ACCUEIL (TABLEAU DE BORD MODULAIRE)
+    ========================================================== -->
+    <section class="page active" id="page-accueil">
+      <div class="win-grid">
+
+        <!-- FENÊTRE 1 : PRÉSENTATION RAPIDE & VISUEL BOÎTIER -->
+        <div class="window hero-win col-8">
+          <div>
+            <div class="win-head">
+              <span class="win-title" data-i18n="proj_label">Aperçu du système</span>
+              <span class="win-badge live" id="greetingBadge">Bonjour</span>
+            </div>
+            <h2 class="hero-title" data-i18n="hero_title">Pilotage centralisé de la maison, des ressources et de votre emploi du temps.</h2>
+            <p class="hero-desc" data-i18n="hero_desc">
+              MARHAV relie votre boîtier matériel (ESP32), vos compteurs d'eau et d'électricité, vos programmes quotidiens et un assistant vocal capable de vous lire un rapport complet à tout moment.
+            </p>
+          </div>
+
+          <div class="hardware-box">
+            <div class="hw-visual">
+              <span class="hw-led"></span>
+              <div style="font-weight:800;font-size:13px;letter-spacing:1px">BOÎTIER MARHAV</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:3px">Unité Centrale ESP32</div>
+            </div>
+            <div class="hw-specs">
+              <div class="hw-spec-item"><b>Capteurs internes</b>Température DHT, Présence entrée</div>
+              <div class="hw-spec-item"><b>Compteurs</b>Suivi kWh courant & Litres d'eau</div>
+              <div class="hw-spec-item"><b>Sortie Vocale</b>Synthèse rapport & commandes IA</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FENÊTRE 2 : GRAND ESPACE AUDIO (APPUYER ET PARLER) -->
+        <div class="window col-4">
+          <div class="win-head">
+            <span class="win-title" data-i18n="voice_win_title">Commande Vocale Directe</span>
+            <span class="win-badge">Micro</span>
+          </div>
+          <div class="audio-dock">
+            <button class="big-mic-btn" id="homeMicBtn" onclick="triggerVoiceCommand('homeMicBtn')">
+              <span class="mic-icon-lg">🎙️</span>
+              <span class="mic-label" id="homeMicLabel" data-i18n="tap_to_speak">Appuyer et parler</span>
+              <span class="mic-hint" data-i18n="voice_examples">Ex. « Donne mon rapport », « Allume le salon »</span>
+            </button>
+            <div style="display:flex;gap:8px;width:100%">
+              <button class="btn primary" style="flex:1;justify-content:center" onclick="readDailyReport()" data-i18n="btn_read_report">🔊 Lire le rapport du jour</button>
+              <a class="btn" href="#page-vocal" onclick="showPage('vocal')">Ouvrir →</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- FENÊTRE 3 : TEMPÉRATURE INTÉRIEURE RÉELLE -->
+        <div class="window col-4">
+          <div class="win-head">
+            <span class="win-title" data-i18n="in_temp_title">Température Maison (Réelle)</span>
+            <span class="win-badge" id="inTempBadge">Capteur local</span>
+          </div>
+          <div class="big-metric" id="homeInTemp">26,4 <span>°C</span></div>
+          <div class="sub-text" id="homeInTempSub">Humidité intérieure : 62 % · Actualisation continue</div>
+          <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:11.5px;color:var(--muted)" id="sensorSyncTime">Dernière mesure : à l'instant</span>
+            <button class="btn" style="padding:5px 9px;font-size:11px" onclick="refreshLocalSensors()">Actualiser</button>
+          </div>
+        </div>
+
+        <!-- FENÊTRE 4 : MÉTÉO KINSHASA (LIEN DIRECT GOOGLE MÉTÉO) -->
+        <a class="window interactive col-4" href="https://www.google.com/search?q=meteo+kinshasa" target="_blank" rel="noopener noreferrer" title="Ouvrir directement Google Météo Kinshasa">
+          <div>
+            <div class="win-head">
+              <span class="win-title">Météo Kinshasa (Extérieur)</span>
+              <span class="win-badge live" id="meteoLiveTag">Google Météo ↗</span>
+            </div>
+            <div class="big-metric" id="homeExtTemp">-- <span>°C</span></div>
+            <div class="sub-text" id="homeExtDesc">Chargement de la température et des précipitations...</div>
+          </div>
+          <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:11.5px;color:var(--accent)">Appuyer pour ouvrir la recherche Google Météo ↗</span>
+          </div>
+        </a>
+
+        <!-- FENÊTRE 5 : COMPTEURS EAU & COURANT -->
+        <div class="window interactive col-4" onclick="showPage('compteurs')">
+          <div class="win-head">
+            <span class="win-title">Compteurs Eau & Courant</span>
+            <span class="win-badge">Ressources</span>
+          </div>
+          <div style="margin:4px 0">
+            <div style="display:flex;justify-content:space-between;font-size:13px">
+              <span>Courant restant (Compteur)</span>
+              <strong id="homePowerVal" style="color:var(--green)">42,5 kWh</strong>
+            </div>
+            <div class="meter-bar"><div class="meter-fill power" id="homePowerBar" style="width:68%"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:8px">
+              <span>Réserve d'eau</span>
+              <strong id="homeWaterVal" style="color:var(--accent)">380 L (76 %)</strong>
+            </div>
+            <div class="meter-bar"><div class="meter-fill water" id="homeWaterBar" style="width:76%"></div></div>
+          </div>
+          <div style="margin-top:8px;font-size:11.5px;color:var(--accent)">Gérer les compteurs & relais →</div>
+        </div>
+
+        <!-- FENÊTRE 6 : PROGRAMMES & RAPPELS DU JOUR -->
+        <div class="window col-6">
+          <div class="win-head">
+            <span class="win-title" data-i18n="prog_win_title">Programmes & Routine du jour</span>
+            <a class="btn" style="padding:4px 9px;font-size:11px" href="#page-programmes" onclick="showPage('programmes')">Tout gérer →</a>
+          </div>
+          <div id="homeProgList"></div>
+        </div>
+
+        <!-- FENÊTRE 7 : SYNTHÈSE & RAPPORT VOCAL PRÊT À ENVOYER -->
+        <div class="window col-6">
+          <div class="win-head">
+            <span class="win-title" data-i18n="report_win_title">Synthèse & Rapport Journalier</span>
+            <span class="win-badge live">Prêt pour voix</span>
+          </div>
+          <div class="report-box" id="dailyReportText">
+            Calcul du rapport en cours...
+          </div>
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn primary" onclick="readDailyReport()">🔊 Écouter le rapport</button>
+            <button class="btn" onclick="generateDailyReport()">↻ Actualiser la synthèse</button>
+            <button class="btn" onclick="simulatePresence()">🔔 Tester alerte entrée</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =========================================================
+         2. PAGE PRÉSENTATION DU PROJET
+    ========================================================== -->
+    <section class="page" id="page-projet">
+      <div class="win-grid">
+        <div class="window hero-win col-12">
+          <div class="win-head">
+            <span class="win-title">Dossier de Présentation · Projet MARHAV</span>
+            <span class="win-badge live">Domotique & IA</span>
+          </div>
+          <h2 class="hero-title">Une maison intelligente conçue pour le quotidien, la sécurité et l'autonomie énergétique.</h2>
+          <p class="hero-desc">
+            Le projet MARHAV répond au besoin de superviser en temps réel les ressources essentielles d'une habitation (électricité, eau, température intérieure, sécurité d'accès) tout en accompagnant l'utilisateur dans son organisation quotidienne grâce à un assistant vocal interactif.
+          </p>
+        </div>
+
+        <div class="window col-4">
+          <div class="win-head"><span class="win-title">Objectif 1 · Supervision Matérielle</span><span class="win-badge">ESP32</span></div>
+          <div class="sub-text">
+            Acquisition directe des grandeurs physiques via un microcontrôleur ESP32 : température et humidité ambiantes (capteur DHT), détection de présence devant la porte d'entrée, et pilotage de 4 circuits électriques par relais.
+          </div>
+        </div>
+
+        <div class="window col-4">
+          <div class="win-head"><span class="win-title">Objectif 2 · Gestion des Ressources</span><span class="win-badge">Compteurs</span></div>
+          <div class="sub-text">
+            Suivi précis des kilowattheures restants au compteur électrique (avec calcul de la consommation journalière) et surveillance du niveau de la réserve d'eau en litres pour éviter toute coupure imprévue.
+          </div>
+        </div>
+
+        <div class="window col-4">
+          <div class="win-head"><span class="win-title">Objectif 3 · Assistant & Rapports</span><span class="win-badge">Vocal IA</span></div>
+          <div class="sub-text">
+            Interaction vocale naturelle (« Appuyer et parler ») reliée à un serveur Python et OpenAI. Le système compile les données des capteurs, la météo et l'emploi du temps pour énoncer un bilan vocal clair à la demande.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         3. ESPACE VOCAL & ASSISTANT IA
+    ========================================================== -->
+    <section class="page" id="page-vocal">
+      <div class="win-grid">
+        <div class="window col-5">
+          <div class="win-head">
+            <span class="win-title">Microphone & Commande Vocale</span>
+            <span class="win-badge" id="speechEngineBadge">Navigateur</span>
+          </div>
+          <div class="audio-dock" style="flex:1">
+            <button class="big-mic-btn" style="min-height:150px" id="pageMicBtn" onclick="triggerVoiceCommand('pageMicBtn')">
+              <span class="mic-icon-lg" style="font-size:34px">🎙️</span>
+              <span class="mic-label" style="font-size:16px">Appuyer et parler à MARHAV</span>
+              <span class="mic-hint">Posez une question, demandez votre rapport ou pilotez un appareil</span>
+            </button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%">
+              <button class="btn" onclick="sendQuickPrompt('Donne-moi mon rapport complet')">📋 Mon rapport</button>
+              <button class="btn" onclick="sendQuickPrompt('Quel est mon prochain programme ?')">⏰ Prochain programme</button>
+              <button class="btn" onclick="sendQuickPrompt('Combien reste-t-il au compteur ?')">⚡ État compteurs</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="window col-7">
+          <div class="win-head">
+            <span class="win-title">Dialogue & Retour Vocal</span>
+            <button class="btn" style="padding:4px 9px;font-size:11px" onclick="readDailyReport()">🔊 Lire rapport</button>
+          </div>
+          <div class="chat-feed" id="chatFeed">
+            <div class="bubble bot">
+              Bonjour. Appuyez sur le grand bouton micro à gauche pour parler, ou écrivez votre demande ci-dessous. Je peux allumer les appareils, vérifier vos compteurs et vous lire votre programme.
+            </div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <input class="input" id="chatInput" placeholder="Écrivez une instruction (ex. Allume le salon, Quel temps fait-il ?)" onkeydown="if(event.key==='Enter')sendTextChat()">
+            <button class="btn primary" onclick="sendTextChat()">Envoyer</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         4. PROGRAMMES & ROUTINE QUOTIDIENNE
+    ========================================================== -->
+    <section class="page" id="page-programmes">
+      <div class="win-grid">
+        <div class="window col-8">
+          <div class="win-head">
+            <span class="win-title">Emploi du temps & Rappels vocaux</span>
+            <span class="win-badge" id="progProgressBadge">0 / 0 terminés</span>
+          </div>
+          <div id="fullProgList"></div>
+        </div>
+
+        <div class="window col-4">
+          <div class="win-head">
+            <span class="win-title">Ajouter une activité</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div>
+              <label class="sub-text">Catégorie</label>
+              <select class="input" id="newProgCat" style="margin-top:4px">
+                <option value="Réveil & Prière">Réveil & Prière</option>
+                <option value="Repas (Manger)">Repas (Manger)</option>
+                <option value="Sport / Courir">Sport / Courir</option>
+                <option value="Entretien / Repasser">Entretien / Repasser</option>
+                <option value="Études / Travail">Études / Travail</option>
+                <option value="Repos / Dormir">Repos / Dormir</option>
+              </select>
+            </div>
+            <div>
+              <label class="sub-text">Libellé du programme</label>
+              <input class="input" id="newProgTitle" placeholder="Ex. Repasser les uniformes" style="margin-top:4px">
+            </div>
+            <div>
+              <label class="sub-text">Heure prévue</label>
+              <input class="input" type="time" id="newProgTime" value="17:00" style="margin-top:4px">
+            </div>
+            <button class="btn primary" style="justify-content:center;margin-top:4px" onclick="addNewProgram()">+ Enregistrer au programme</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         5. MAISON, COMPTEURS D'EAU & D'ÉLECTRICITÉ
+    ========================================================== -->
+    <section class="page" id="page-compteurs">
+      <div class="win-grid">
+        <div class="window col-6">
+          <div class="win-head">
+            <span class="win-title">Compteur Électrique (Courant)</span>
+            <span class="win-badge live">Actif</span>
+          </div>
+          <div class="big-metric" id="detailPowerVal">42,5 <span>kWh</span></div>
+          <div class="sub-text">Consommation du jour : <strong id="powerDropVal" style="color:#f8fafc">-3,2 kWh</strong> depuis ce matin</div>
+          <div class="meter-bar" style="height:10px;margin:14px 0"><div class="meter-fill power" id="detailPowerBar" style="width:68%"></div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+            <button class="btn" onclick="adjustMeter('power', -0.5)">Simuler conso (-0,5 kWh)</button>
+            <button class="btn primary" onclick="rechargeMeter('power')">+ Recharger unités</button>
+          </div>
+        </div>
+
+        <div class="window col-6">
+          <div class="win-head">
+            <span class="win-title">Réserve & Compteur d'Eau</span>
+            <span class="win-badge live">Actif</span>
+          </div>
+          <div class="big-metric" id="detailWaterVal">380 <span>Litres</span></div>
+          <div class="sub-text">Niveau du réservoir : <strong id="waterPctVal" style="color:#f8fafc">76 %</strong> · Utilisation du jour : -45 L</div>
+          <div class="meter-bar" style="height:10px;margin:14px 0"><div class="meter-fill water" id="detailWaterBar" style="width:76%"></div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+            <button class="btn" onclick="adjustMeter('water', -15)">Simuler usage (-15 L)</button>
+            <button class="btn primary" onclick="rechargeMeter('water')">+ Remplir réservoir (500 L)</button>
+          </div>
+        </div>
+
+        <div class="window col-12">
+          <div class="win-head">
+            <span class="win-title">Contrôle des Relais de la Maison (ESP32)</span>
+            <span class="win-badge" id="relayCountBadge">2 actifs</span>
+          </div>
+          <div class="win-grid">
+            <div class="col-6">
+              <div class="row-item">
+                <div><div class="item-title">Éclairage du salon</div><div class="item-sub">Relais 1 · GPIO 26</div></div>
+                <button class="switch on" data-device="salon" onclick="toggleDevice('salon')"></button>
+              </div>
+              <div class="row-item">
+                <div><div class="item-title">Ventilateur chambre</div><div class="item-sub">Relais 2 · GPIO 27</div></div>
+                <button class="switch" data-device="fan" onclick="toggleDevice('fan')"></button>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="row-item">
+                <div><div class="item-title">Prise de bureau</div><div class="item-sub">Relais 3 · GPIO 14</div></div>
+                <button class="switch on" data-device="desk" onclick="toggleDevice('desk')"></button>
+              </div>
+              <div class="row-item">
+                <div><div class="item-title">Éclairage extérieur (Entrée)</div><div class="item-sub">Relais 4 · GPIO 12</div></div>
+                <button class="switch" data-device="outside" onclick="toggleDevice('outside')"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         6. MÉTÉO KINSHASA (PRÉCISION & LIEN DIRECT GOOGLE)
+    ========================================================== -->
+    <section class="page" id="page-meteo">
+      <div class="win-grid">
+        <div class="window col-6">
+          <div class="win-head">
+            <span class="win-title">Conditions Extérieures — Kinshasa</span>
+            <span class="win-badge live">Données réelles</span>
+          </div>
+          <a href="https://www.google.com/search?q=meteo+kinshasa" target="_blank" rel="noopener noreferrer" style="display:inline-block" title="Cliquer pour rechercher sur Google">
+            <div class="big-metric" id="meteoPageTemp">-- <span>°C</span></div>
+          </a>
+          <div class="sub-text" id="meteoPageCondition" style="font-size:15px;color:#fff;margin-bottom:8px">Chargement...</div>
+          <div class="row-item"><span class="sub-text">Probabilité / Précipitations</span><strong id="meteoPagePrecip">-- mm / -- %</strong></div>
+          <div class="row-item"><span class="sub-text">Humidité extérieure</span><strong id="meteoPageHum">-- %</strong></div>
+          <div class="row-item"><span class="sub-text">Vitesse du vent</span><strong id="meteoPageWind">-- km/h</strong></div>
+          <div style="margin-top:16px">
+            <a class="btn primary" href="https://www.google.com/search?q=meteo+kinshasa" target="_blank" rel="noopener noreferrer">
+              🌐 Ouvrir directement Google Météo Kinshasa ↗
+            </a>
+          </div>
+        </div>
+
+        <div class="window col-6">
+          <div class="win-head">
+            <span class="win-title">Prévisions sur 3 jours</span>
+            <span class="win-badge">Open-Meteo</span>
+          </div>
+          <div id="meteo3DaysList"></div>
+          <div style="margin-top:14px;padding:12px;background:var(--surface-alt);border:1px solid var(--border);border-radius:6px;font-size:12.5px;color:var(--muted)">
+            Note : Cliquer sur la température ou le bouton ci-contre ouvre directement la recherche météo Google dans un nouvel onglet, même en ouvrant le fichier HTML localement sans hébergement.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         7. PAGE COMPTE UTILISATEUR & BASE DE DONNÉES LOCALE
+    ========================================================== -->
+    <section class="page" id="page-compte">
+      <div class="win-grid">
+        <div class="window col-6">
+          <div class="win-head">
+            <span class="win-title">Inscription & Création de Compte MARHAV</span>
+            <span class="win-badge warn" id="accountStatusBadge">Non connecté</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div>
+              <label class="sub-text">Nom complet / Prénom</label>
+              <input class="input" id="regName" placeholder="Ex. MISSI Archange" style="margin-top:4px">
+            </div>
+            <div>
+              <label class="sub-text">Adresse e-mail</label>
+              <input class="input" type="email" id="regEmail" placeholder="Ex. nom@exemple.com" style="margin-top:4px">
+            </div>
+            <div>
+              <label class="sub-text">Ville / Quartier</label>
+              <input class="input" id="regCity" placeholder="Ex. Gombe, Kinshasa" style="margin-top:4px">
+            </div>
+            <div>
+              <label class="sub-text">Mot de passe (enregistré localement dans la base du navigateur)</label>
+              <input class="input" type="password" id="regPass" placeholder="••••••••" style="margin-top:4px">
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+              <button class="btn primary" onclick="registerUserAccount()">✓ Créer le compte / Inscrire</button>
+              <button class="btn" onclick="logoutUserAccount()">Déconnexion</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="window col-6">
+          <div class="win-head">
+            <span class="win-title">Base de Données des Comptes (LocalStorage / JSON)</span>
+            <span class="win-badge" id="dbCountBadge">0 inscrit</span>
+          </div>
+          <div class="sub-text" style="margin-bottom:10px">
+            Chaque inscription enregistre le profil dans la base locale de votre navigateur et associe vos programmes, compteurs et réglages à votre session active.
+          </div>
+          <div id="dbUsersList" style="max-height:230px;overflow-y:auto;margin-bottom:12px"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" onclick="exportDatabaseJson()">⬇ Exporter la base (.json)</button>
+            <button class="btn" onclick="openClearDbModal()">🗑 Vider la base</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         8. PAGE CONNEXION API (ENDPOINTS, ESP32, PYTHON & OPENAI)
+    ========================================================== -->
+    <section class="page" id="page-api">
+      <div class="win-grid">
+        <div class="window col-6">
+          <div class="win-head">
+            <span class="win-title">Passerelle Serveur Python (FastAPI)</span>
+            <span class="win-badge warn" id="apiPageStatusBadge">En attente</span>
+          </div>
+          <div class="sub-text" style="margin-bottom:12px">
+            Cette interface communique avec votre serveur local Python via requêtes HTTP REST (JSON) pour lire les capteurs de l'ESP32, commander les relais et interroger l'API OpenAI.
+          </div>
+          <div class="row-item">
+            <div><div class="item-title">Adresse configurée</div><div class="item-sub" id="apiCurrentUrl">Non définie (Mode autonome actif)</div></div>
+            <button class="btn" onclick="testApiConnection()">Tester la liaison</button>
+          </div>
+          <div class="row-item">
+            <div><div class="item-title">API Météo Extérieure</div><div class="item-sub">api.open-meteo.com (Sans clé API requise)</div></div>
+            <span class="win-badge live">Connectée</span>
+          </div>
+          <div class="row-item">
+            <div><div class="item-title">API Reconnaissance & Synthèse Vocale</div><div class="item-sub">Web Speech API intégrée au navigateur</div></div>
+            <span class="win-badge live" id="apiSpeechBadge">Active</span>
+          </div>
+        </div>
+
+        <div class="window col-6">
+          <div class="win-head">
+            <span class="win-title">Routes API attendues sur le serveur Python</span>
+            <span class="win-badge">JSON / REST</span>
+          </div>
+          <div class="code-block">
+GET  /api/status
+→ Retourne : {"temperature": 26.4, "humidity": 62, "presence": false, "power_kwh": 42.5, "water_liters": 380}
+
+POST /api/device/{nom}/{etat}
+→ Exemple : POST /api/device/salon/on (Pilote le relais ESP32)
+
+POST /api/assistant
+→ Envoie : {"prompt": "Donne mon rapport", "lang": "fr"}
+→ Retourne : {"reply": "Texte généré par OpenAI..."}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         9. PAGE À PROPOS (FONCTIONNEMENT COMPLET DU SYSTÈME)
+    ========================================================== -->
+    <section class="page" id="page-apropos">
+      <div class="win-grid">
+        <div class="window col-12">
+          <div class="win-head">
+            <span class="win-title">À propos de MARHAV · Fonctionnement complet du système</span>
+            <span class="win-badge">Documentation</span>
+          </div>
+          <p class="hero-desc" style="max-width:100%">
+            MARHAV est une architecture hybride combinant électronique embarquée (ESP32), interface web modulaire et intelligence artificielle vocale. Voici comment chaque maillon fonctionne de bout en bout :
+          </p>
+        </div>
+
+        <div class="window col-6">
+          <div class="win-head"><span class="win-title">1. Chaîne Matérielle (Boîtier ESP32)</span><span class="win-badge">Capteurs & Relais</span></div>
+          <div class="row-item">
+            <div><div class="item-title">Mesure climatique intérieure</div><div class="item-sub">Un capteur DHT11/DHT22 relié à l'ESP32 mesure la température et l'humidité réelles de la pièce toutes les 5 secondes.</div></div>
+          </div>
+          <div class="row-item">
+            <div><div class="item-title">Détection de présence à l'entrée</div><div class="item-sub">Un capteur PIR ou ultrason placé devant la maison déclenche immédiatement un bandeau d'alerte visuel et sonore sur l'interface.</div></div>
+          </div>
+          <div class="row-item">
+            <div><div class="item-title">Commande de puissance (4 Relais)</div><div class="item-sub">L'ESP32 actionne l'éclairage du salon, le ventilateur, la prise de bureau et la lumière extérieure sur ordre de l'interface ou de la voix.</div></div>
+          </div>
+        </div>
+
+        <div class="window col-6">
+          <div class="win-head"><span class="win-title">2. Chaîne Vocale, IA & Rapport Journalier</span><span class="win-badge">Audio & Serveur</span></div>
+          <div class="row-item">
+            <div><div class="item-title">Capture vocale directe</div><div class="item-sub">En appuyant sur « Appuyer et parler », votre voix est transcrite instantanément sans passer par l'ESP32, garantissant rapidité et clarté.</div></div>
+          </div>
+          <div class="row-item">
+            <div><div class="item-title">Serveur Python & OpenAI</div><div class="item-sub">Le serveur analyse si la phrase est une commande domotique directe (allumer/éteindre) ou une question nécessitant une réponse intelligente.</div></div>
+          </div>
+          <div class="row-item">
+            <div><div class="item-title">Fenêtre de synthèse & rapport vocal</div><div class="item-sub">À tout moment, le système vérifie l'état des compteurs (eau, courant), l'avancement des programmes du jour et la météo pour les lire à voix haute.</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         10. PAGE PARAMÈTRES
+    ========================================================== -->
+    <section class="page" id="page-systeme">
+      <div class="win-grid">
+        <div class="window col-6">
+          <div class="win-head">
+            <span class="win-title">Configuration Serveur Python & ESP32</span>
+            <span class="win-badge warn" id="sysServerBadge">Mode autonome</span>
+          </div>
+          <label class="sub-text">Adresse IP du serveur Python (FastAPI)</label>
+          <input class="input" id="serverUrlInput" placeholder="Ex. http://192.168.1.50:8000" style="margin:6px 0 12px">
+          <div style="display:flex;gap:8px">
+            <button class="btn primary" onclick="saveServerConfig()">Enregistrer et tester</button>
+            <button class="btn" onclick="simulatePresence()">Tester alerte présence</button>
+          </div>
+        </div>
+
+        <div class="window col-6">
+          <div class="win-head">
+            <span class="win-title">Diagnostic Rapide</span>
+            <span class="win-badge">Système</span>
+          </div>
+          <div class="row-item">
+            <div><div class="item-title">Navigation & Interface</div><div class="item-sub">Fonctionne hors ligne et en local sans hébergement externe</div></div>
+            <span class="win-badge live">OK</span>
+          </div>
+          <div class="row-item">
+            <div><div class="item-title">Lien Google Météo</div><div class="item-sub">Ouverture directe dans un nouvel onglet (target="_blank")</div></div>
+            <span class="win-badge live">OK</span>
+          </div>
+          <div class="row-item">
+            <div><div class="item-title">Synthèse Vocale</div><div class="item-sub">Lecture vocale des rapports et réponses</div></div>
+            <span class="win-badge live">Prêt</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <span>MARHAV · Interface Domotique Modulaire</span>
+    <span>Kinshasa · Capteurs Réels, Compteurs & Synthèse Vocale</span>
+  </footer>
+
+</div>
+
+<!-- NOTIFICATION DISCRÈTE -->
+<div class="toast-banner" id="toastBanner">
+  <span id="toastText">Action effectuée</span>
+</div>
+
+<!-- MODALE CONFIRMATION VIDAGE BASE -->
+<div class="modal-backdrop" id="clearDbModal">
+  <div class="modal-card">
+    <div class="win-head">
+      <span class="win-title">Confirmation requise</span>
+    </div>
+    <p class="sub-text" style="margin:0 0 16px">
+      Voulez-vous vraiment supprimer tous les comptes enregistrés dans la base locale de ce navigateur ?
+    </p>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn" onclick="closeClearDbModal()">Annuler</button>
+      <button class="btn primary" style="background:var(--red);border-color:var(--red);color:#fff" onclick="confirmClearDatabaseUsers()">Supprimer tout</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// 0. NOTIFICATION NON BLOQUANTE
+// ============================================================
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toastBanner');
+  document.getElementById('toastText').textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3600);
+}
+
+// ============================================================
+// 1. ÉTAT GLOBAL DE LA MAISON
+// ============================================================
+const defaultPrograms = [
+  { id: 1, time: "06:00", cat: "Réveil & Prière", title: "Réveil matinal & Prière", done: true },
+  { id: 2, time: "07:00", cat: "Repas (Manger)", title: "Petit-déjeuner", done: true },
+  { id: 3, time: "13:30", cat: "Repas (Manger)", title: "Déjeuner (Manger)", done: true },
+  { id: 4, time: "16:30", cat: "Entretien / Repasser", title: "Repasser les vêtements", done: false },
+  { id: 5, time: "18:00", cat: "Sport / Courir", title: "Séance de course (Courir)", done: false },
+  { id: 6, time: "20:00", cat: "Repas (Manger)", title: "Dîner du soir", done: false },
+  { id: 7, time: "22:30", cat: "Repos / Dormir", title: "Préparation au sommeil (Dormir)", done: false }
+];
+
+let state = {
+  lang: localStorage.getItem('marhav_lang') || 'fr',
+  serverUrl: localStorage.getItem('marhav_server') || '',
+  inTemp: 26.4,
+  inHum: 62,
+  powerKwh: parseFloat(localStorage.getItem('marhav_power')) || 42.5,
+  powerDrop: 3.2,
+  waterLiters: parseInt(localStorage.getItem('marhav_water'), 10) || 380,
+  waterMax: 500,
+  devices: { salon: true, fan: false, desk: true, outside: false },
+  programs: JSON.parse(localStorage.getItem('marhav_progs') || 'null') || defaultPrograms,
+  weather: { temp: null, desc: 'Chargement...', precipProb: 0, precipMm: 0, hum: 0, wind: 0, daily: [] }
+};
+
+// ============================================================
+// 2. TRADUCTIONS (FRANÇAIS, LINGALA, ENGLISH)
+// ============================================================
+const dict = {
+  fr: {
+    tagline: "Système de gestion domestique & assistant vocal",
+    conn_wait: "ESP32 en attente",
+    presence_msg: "Une présence est détectée devant la maison",
+    close: "Fermer",
+    nav_home: "Accueil",
+    nav_proj: "Présentation du projet",
+    nav_voice: "Espace Vocal & IA",
+    nav_prog: "Programmes",
+    nav_meters: "Maison, Eau & Courant",
+    nav_weather: "Météo Kinshasa",
+    nav_account: "Compte & Base",
+    nav_api: "Connexion API",
+    nav_about: "À propos",
+    nav_sys: "Paramètres",
+    proj_label: "Aperçu du système",
+    hero_title: "Pilotage centralisé de la maison, des ressources et de votre emploi du temps.",
+    hero_desc: "MARHAV relie votre boîtier matériel (ESP32), vos compteurs d'eau et d'électricité, vos programmes quotidiens et un assistant vocal capable de vous lire un rapport complet à tout moment.",
+    voice_win_title: "Commande Vocale Directe",
+    tap_to_speak: "Appuyer et parler",
+    voice_examples: "Ex. « Donne mon rapport », « Allume le salon »",
+    btn_read_report: "🔊 Lire le rapport du jour",
+    in_temp_title: "Température Maison (Réelle)",
+    prog_win_title: "Programmes & Routine du jour",
+    report_win_title: "Synthèse & Rapport Journalier"
+  },
+  ln: {
+    tagline: "Boyangeli ya ndako mpe mosalisi ya mongongo",
+    conn_wait: "ESP32 ezali kozela",
+    presence_msg: "Moto moko amonani liboso ya ndako",
+    close: "Kanga",
+    nav_home: "Boyambi",
+    nav_proj: "Bolimboli ya Projet",
+    nav_voice: "Espace ya Mongongo",
+    nav_prog: "Manaka",
+    nav_meters: "Ndako, Mayi & Courant",
+    nav_weather: "Météo Kinshasa",
+    nav_account: "Compte & Base",
+    nav_api: "Connexion API",
+    nav_about: "Na tina ya MARHAV",
+    nav_sys: "Mibeko",
+    proj_label: "Botali ya système",
+    hero_title: "Kotambwisa ndako, mayi, courant mpe manaka na yo na esika moko.",
+    hero_desc: "MARHAV ekangisi boîtier na yo (ESP32), ba compteurs ya mayi mpe courant, manaka ya mokolo mpe mosalisi ya mongongo oyo akoki kotangela yo lapolo mobimba.",
+    voice_win_title: "Kotinda na Mongongo",
+    tap_to_speak: "Fina mpe loba",
+    voice_examples: "Ndakisa : « Pesa ngai lapolo », « Pelisa salon »",
+    btn_read_report: "🔊 Tanga lapolo ya lelo",
+    in_temp_title: "Molunge ya Kati ya Ndako",
+    prog_win_title: "Manaka ya Lelo",
+    report_win_title: "Lapolo ya Mokolo"
+  },
+  en: {
+    tagline: "Home management system & voice assistant",
+    conn_wait: "ESP32 waiting",
+    presence_msg: "Presence detected in front of the house",
+    close: "Close",
+    nav_home: "Home",
+    nav_proj: "Project Overview",
+    nav_voice: "Voice & AI Space",
+    nav_prog: "Schedules",
+    nav_meters: "Home, Water & Power",
+    nav_weather: "Kinshasa Weather",
+    nav_account: "Account & DB",
+    nav_api: "API Connection",
+    nav_about: "About",
+    nav_sys: "Settings",
+    proj_label: "System Overview",
+    hero_title: "Centralized control of your home, utilities, and daily schedule.",
+    hero_desc: "MARHAV connects your ESP32 hardware box, water and electricity meters, daily routines, and a voice assistant ready to read your complete daily report.",
+    voice_win_title: "Direct Voice Command",
+    tap_to_speak: "Tap and speak",
+    voice_examples: "E.g. 'Give my report', 'Turn on living room'",
+    btn_read_report: "🔊 Read daily report",
+    in_temp_title: "Indoor Home Temperature (Live)",
+    prog_win_title: "Today's Schedules & Routine",
+    report_win_title: "Daily Summary & Report"
+  }
+};
+
+function setLanguage(lang) {
+  state.lang = dict[lang] ? lang : 'fr';
+  localStorage.setItem('marhav_lang', state.lang);
+  document.getElementById('langSelect').value = state.lang;
+  const d = dict[state.lang];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (d[k]) el.textContent = d[k];
+  });
+  generateDailyReport();
+}
+
+// ============================================================
+// 3. NAVIGATION PAR SOULIGNEMENT
+// ============================================================
+const validPages = ['accueil','projet','vocal','programmes','compteurs','meteo','compte','api','apropos','systeme'];
+
+function showPage(name) {
+  if (!validPages.includes(name)) name = 'accueil';
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + name));
+  document.querySelectorAll('.navbtn').forEach(b => b.classList.toggle('active', b.dataset.page === name));
+}
+
+document.querySelectorAll('.navbtn').forEach(btn => {
+  btn.addEventListener('click', e => {
+    e.preventDefault();
+    const target = btn.dataset.page;
+    try { history.replaceState(null, '', '#page-' + target); } catch (err) {}
+    showPage(target);
+  });
+});
+
+window.addEventListener('hashchange', () => {
+  const h = location.hash.replace('#page-', '');
+  if (h) showPage(h);
+});
+if (location.hash.startsWith('#page-')) showPage(location.hash.replace('#page-', ''));
+
+// ============================================================
+// 4. TEMPÉRATURE RÉELLE MAISON
+// ============================================================
+async function refreshLocalSensors() {
+  if (state.serverUrl) {
+    try {
+      const res = await fetch(state.serverUrl + '/api/status');
+      if (res.ok) {
+        const data = await res.json();
+        if (data.temperature !== undefined) state.inTemp = data.temperature;
+        if (data.humidity !== undefined) state.inHum = data.humidity;
+        if (data.presence === true) simulatePresence();
+        document.getElementById('connDot').classList.add('online');
+        document.getElementById('connText').textContent = 'ESP32 Connecté';
+        document.getElementById('inTempBadge').className = 'win-badge live';
+        document.getElementById('inTempBadge').textContent = 'Capteur ESP32';
+        document.getElementById('apiPageStatusBadge').className = 'win-badge live';
+        document.getElementById('apiPageStatusBadge').textContent = 'Connecté';
+      }
+    } catch (e) {
+      document.getElementById('apiPageStatusBadge').className = 'win-badge warn';
+      document.getElementById('apiPageStatusBadge').textContent = 'Injoignable';
+    }
+  } else {
+    const delta = (Math.random() - 0.5) * 0.2;
+    state.inTemp = Math.round((state.inTemp + delta) * 10) / 10;
+  }
+
+  const formattedTemp = state.inTemp.toFixed(1).replace('.', ',');
+  document.getElementById('homeInTemp').innerHTML = `${formattedTemp} <span>°C</span>`;
+  document.getElementById('homeInTempSub').textContent = `Humidité intérieure : ${state.inHum} % · Mesure directe de la pièce`;
+  document.getElementById('sensorSyncTime').textContent = 'Actualisé à ' + new Date().toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+  generateDailyReport();
+}
+
+// ============================================================
+// 5. MÉTÉO KINSHASA (TEMPÉRATURE & PRÉCIPITATIONS)
+// ============================================================
+function decodeWeather(code) {
+  if (code === 0) return 'Ciel dégagé';
+  if (code <= 3) return 'Partiellement nuageux';
+  if (code <= 48) return 'Brume';
+  if (code <= 67) return 'Pluie';
+  if (code <= 82) return 'Averses de pluie';
+  if (code >= 95) return 'Orage';
+  return 'Temps variable';
+}
+
+async function fetchKinshasaWeather() {
+  const url = 'https://api.open-meteo.com/v1/forecast?latitude=-4.325&longitude=15.322&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Africa%2FKinshasa&forecast_days=3';
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    const cur = data.current;
+    const daily = data.daily;
+
+    state.weather = {
+      temp: Math.round(cur.temperature_2m * 10) / 10,
+      desc: decodeWeather(cur.weather_code),
+      precipMm: cur.precipitation || 0,
+      precipProb: daily.precipitation_probability_max[0] || 0,
+      hum: cur.relative_humidity_2m,
+      wind: Math.round(cur.wind_speed_10m),
+      daily: daily
+    };
+
+    const tStr = state.weather.temp.toFixed(1).replace('.', ',');
+    document.getElementById('homeExtTemp').innerHTML = `${tStr} <span>°C</span>`;
+    document.getElementById('homeExtDesc').textContent = `${state.weather.desc} · Risque pluie : ${state.weather.precipProb} % (${state.weather.precipMm} mm)`;
+
+    document.getElementById('meteoPageTemp').innerHTML = `${tStr} <span>°C</span>`;
+    document.getElementById('meteoPageCondition').textContent = state.weather.desc;
+    document.getElementById('meteoPagePrecip').textContent = `${state.weather.precipMm} mm (Probabilité : ${state.weather.precipProb} %)`;
+    document.getElementById('meteoPageHum').textContent = `${state.weather.hum} %`;
+    document.getElementById('meteoPageWind').textContent = `${state.weather.wind} km/h`;
+
+    const labels = ['Aujourd’hui', 'Demain', 'Après-demain'];
+    let html3d = '';
+    for (let i = 0; i < 3; i++) {
+      html3d += `
+        <div class="row-item">
+          <div>
+            <div class="item-title">${labels[i]} · ${decodeWeather(daily.weather_code[i])}</div>
+            <div class="item-sub">Précipitations : ${daily.precipitation_probability_max[i]} %</div>
+          </div>
+          <strong>${Math.round(daily.temperature_2m_min[i])}° / ${Math.round(daily.temperature_2m_max[i])}°C</strong>
+        </div>`;
+    }
+    document.getElementById('meteo3DaysList').innerHTML = html3d;
+    generateDailyReport();
+  } catch (e) {
+    document.getElementById('homeExtDesc').textContent = 'Appuyer pour voir la météo sur Google';
+  }
+}
+
+// ============================================================
+// 6. PROGRAMMES & ROUTINE QUOTIDIENNE
+// ============================================================
+function renderPrograms() {
+  state.programs.sort((a, b) => a.time.localeCompare(b.time));
+  localStorage.setItem('marhav_progs', JSON.stringify(state.programs));
+
+  const doneCount = state.programs.filter(p => p.done).length;
+  document.getElementById('progProgressBadge').textContent = `${doneCount} / ${state.programs.length} terminés`;
+
+  let homeHtml = '';
+  state.programs.slice(0, 4).forEach(p => {
+    homeHtml += `
+      <div class="row-item">
+        <div>
+          <div class="item-title" style="${p.done ? 'text-decoration:line-through;color:var(--muted)' : ''}">${p.time} · ${p.title}</div>
+          <div class="item-sub">${p.cat}</div>
+        </div>
+        <button class="btn" style="padding:4px 9px;font-size:11px" onclick="toggleProgram(${p.id})">${p.done ? '✓ Fait' : 'Marquer fait'}</button>
+      </div>`;
+  });
+  document.getElementById('homeProgList').innerHTML = homeHtml;
+
+  let fullHtml = '';
+  state.programs.forEach(p => {
+    fullHtml += `
+      <div class="row-item">
+        <div>
+          <div class="item-title" style="${p.done ? 'text-decoration:line-through;color:var(--muted)' : ''}">${p.time} — ${p.title}</div>
+          <div class="item-sub">${p.cat}</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn ${p.done ? '' : 'primary'}" style="padding:5px 10px;font-size:11.5px" onclick="toggleProgram(${p.id})">${p.done ? 'Terminé' : 'Valider'}</button>
+          <button class="btn" style="padding:5px 9px;font-size:11.5px" onclick="deleteProgram(${p.id})">✕</button>
+        </div>
+      </div>`;
+  });
+  document.getElementById('fullProgList').innerHTML = fullHtml;
+  generateDailyReport();
+}
+
+function toggleProgram(id) {
+  const item = state.programs.find(p => p.id === id);
+  if (item) item.done = !item.done;
+  renderPrograms();
+}
+
+function deleteProgram(id) {
+  state.programs = state.programs.filter(p => p.id !== id);
+  renderPrograms();
+}
+
+function addNewProgram() {
+  const cat = document.getElementById('newProgCat').value;
+  const title = document.getElementById('newProgTitle').value.trim() || cat;
+  const time = document.getElementById('newProgTime').value || '17:00';
+  state.programs.push({ id: Date.now(), time, cat, title, done: false });
+  document.getElementById('newProgTitle').value = '';
+  renderPrograms();
+  showToast(`Activité « ${title} » ajoutée à ${time}.`);
+}
+
+// ============================================================
+// 7. COMPTEURS (EAU & COURANT) + RELAIS
+// ============================================================
+function updateMetersUI() {
+  localStorage.setItem('marhav_power', state.powerKwh.toFixed(1));
+  localStorage.setItem('marhav_water', state.waterLiters);
+
+  const pPct = Math.min(100, Math.max(0, Math.round((state.powerKwh / 60) * 100)));
+  const wPct = Math.min(100, Math.max(0, Math.round((state.waterLiters / state.waterMax) * 100)));
+
+  const pStr = state.powerKwh.toFixed(1).replace('.', ',');
+  document.getElementById('homePowerVal').textContent = `${pStr} kWh`;
+  document.getElementById('homePowerBar').style.width = pPct + '%';
+  document.getElementById('detailPowerVal').innerHTML = `${pStr} <span>kWh</span>`;
+  document.getElementById('detailPowerBar').style.width = pPct + '%';
+  document.getElementById('powerDropVal').textContent = `-${state.powerDrop.toFixed(1).replace('.', ',')} kWh`;
+
+  document.getElementById('homeWaterVal').textContent = `${state.waterLiters} L (${wPct} %)`;
+  document.getElementById('homeWaterBar').style.width = wPct + '%';
+  document.getElementById('detailWaterVal').innerHTML = `${state.waterLiters} <span>Litres</span>`;
+  document.getElementById('waterPctVal').textContent = `${wPct} %`;
+  document.getElementById('detailWaterBar').style.width = wPct + '%';
+
+  generateDailyReport();
+}
+
+function adjustMeter(type, delta) {
+  if (type === 'power') {
+    state.powerKwh = Math.max(0, Math.round((state.powerKwh + delta) * 10) / 10);
+    state.powerDrop = Math.round((state.powerDrop + Math.abs(delta)) * 10) / 10;
+  } else {
+    state.waterLiters = Math.max(0, state.waterLiters + delta);
+  }
+  updateMetersUI();
+}
+
+function rechargeMeter(type) {
+  if (type === 'power') {
+    state.powerKwh = Math.round((state.powerKwh + 20) * 10) / 10;
+    showToast("Compteur électrique rechargé (+20 kWh).");
+  } else {
+    state.waterLiters = state.waterMax;
+    showToast("Réservoir d'eau rempli à 500 Litres.");
+  }
+  updateMetersUI();
+}
+
+function toggleDevice(id) {
+  state.devices[id] = !state.devices[id];
+  document.querySelectorAll(`[data-device="${id}"]`).forEach(el => el.classList.toggle('on', state.devices[id]));
+  const activeCount = Object.values(state.devices).filter(Boolean).length;
+  document.getElementById('relayCountBadge').textContent = `${activeCount} actifs`;
+  if (state.serverUrl) {
+    fetch(`${state.serverUrl}/api/device/${id}/${state.devices[id] ? 'on' : 'off'}`, { method: 'POST' }).catch(() => {});
+  }
+}
+
+// ============================================================
+// 8. FENÊTRE DE VÉRIFICATION & RAPPORT VOCAL JOURNALIER
+// ============================================================
+function generateDailyReport() {
+  const now = new Date();
+  const currentMinutes = now.getHours() * 60 + now.getMinutes();
+  const activeUser = getActiveUser();
+  const prefix = activeUser ? `Rapport MARHAV pour ${activeUser.name} : ` : `Rapport MARHAV : `;
+
+  const doneProgs = state.programs.filter(p => p.done);
+  const pendingProgs = state.programs.filter(p => !p.done);
+
+  let nextReminder = "Aucun programme imminent.";
+  for (const p of pendingProgs) {
+    const [hh, mm] = p.time.split(':').map(Number);
+    const pMin = hh * 60 + mm;
+    const diff = pMin - currentMinutes;
+    if (diff > 0 && diff <= 60) {
+      nextReminder = `Rappel : il vous reste ${diff} minutes avant « ${p.title} » (${p.time}).`;
+      break;
+    } else if (diff > 60) {
+      nextReminder = `Prochain programme prévu à ${p.time} : ${p.title}.`;
+      break;
+    }
+  }
+
+  const wPct = Math.round((state.waterLiters / state.waterMax) * 100);
+  const extInfo = state.weather.temp !== null
+    ? `À Kinshasa, il fait ${state.weather.temp.toFixed(1).replace('.', ',')} degrés (${state.weather.desc}, risque de pluie ${state.weather.precipProb} %).`
+    : "Météo de Kinshasa disponible en un clic.";
+
+  const report = `${prefix}La température intérieure est de ${state.inTemp.toFixed(1).replace('.', ',')} degrés. ` +
+    `Votre compteur électrique affiche ${state.powerKwh.toFixed(1).replace('.', ',')} kilowattheures (baisse de ${state.powerDrop.toFixed(1).replace('.', ',')} kWh aujourd'hui) et votre réserve d'eau est à ${state.waterLiters} litres (${wPct} %). ` +
+    `Côté programmes : vous avez accompli ${doneProgs.length} tâches sur ${state.programs.length}, il en reste ${pendingProgs.length}. ${nextReminder} ${extInfo}`;
+
+  document.getElementById('dailyReportText').textContent = report;
+  return report;
+}
+
+function readDailyReport() {
+  const text = generateDailyReport();
+  speakResponse(text);
+  showToast("Lecture vocale du rapport en cours...");
+}
+
+function speakResponse(text) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = state.lang === 'en' ? 'en-US' : 'fr-FR';
+  speechSynthesis.speak(utter);
+}
+
+// ============================================================
+// 9. GRAND ESPACE AUDIO & ASSISTANT VOCAL
+// ============================================================
+function triggerVoiceCommand(btnId) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    showToast("Reconnaissance vocale non disponible dans cet aperçu : utilisez la saisie texte.");
+    return;
+  }
+  const btn = document.getElementById(btnId);
+  const rec = new SR();
+  rec.lang = state.lang === 'en' ? 'en-US' : 'fr-FR';
+
+  btn.classList.add('recording');
+  if (btnId === 'homeMicBtn') document.getElementById('homeMicLabel').textContent = 'Écoute en cours... Parlez';
+
+  rec.onresult = e => {
+    const transcript = e.results[0][0].transcript;
+    processUserCommand(transcript);
+  };
+  rec.onend = () => {
+    btn.classList.remove('recording');
+    if (btnId === 'homeMicBtn') document.getElementById('homeMicLabel').textContent = dict[state.lang].tap_to_speak;
+  };
+  rec.start();
+}
+
+function sendTextChat() {
+  const inp = document.getElementById('chatInput');
+  const val = inp.value.trim();
+  if (!val) return;
+  inp.value = '';
+  processUserCommand(val);
+}
+
+function sendQuickPrompt(text) {
+  processUserCommand(text);
+}
+
+function processUserCommand(text) {
+  const feed = document.getElementById('chatFeed');
+  feed.innerHTML += `<div class="bubble user">${text}</div>`;
+
+  const low = text.toLowerCase();
+  let reply = '';
+
+  if (low.includes('rapport') || low.includes('résumé') || low.includes('bilan')) {
+    reply = generateDailyReport();
+  } else if (low.includes('allume') && low.includes('salon')) {
+    if (!state.devices.salon) toggleDevice('salon');
+    reply = "J'ai allumé l'éclairage du salon.";
+  } else if (low.includes('éteins') && low.includes('salon')) {
+    if (state.devices.salon) toggleDevice('salon');
+    reply = "L'éclairage du salon est éteint.";
+  } else if (low.includes('allume') && low.includes('ventilateur')) {
+    if (!state.devices.fan) toggleDevice('fan');
+    reply = "Le ventilateur de la chambre est activé.";
+  } else if (low.includes('compteur') || low.includes('courant') || low.includes('eau')) {
+    reply = `Votre compteur électrique est à ${state.powerKwh} kWh (baisse de ${state.powerDrop} kWh) et il reste ${state.waterLiters} litres d'eau.`;
+  } else if (low.includes('programme') || low.includes('routine') || low.includes('reste')) {
+    const pending = state.programs.filter(p => !p.done);
+    reply = pending.length
+      ? `Il vous reste ${pending.length} activités aujourd'hui. La prochaine est ${pending[0].title} à ${pending[0].time}.`
+      : "Tous vos programmes du jour sont terminés.";
+  } else if (low.includes('météo') || low.includes('kinshasa')) {
+    reply = state.weather.temp !== null
+      ? `À Kinshasa, il fait ${state.weather.temp} degrés avec ${state.weather.desc} et ${state.weather.precipProb} % de risque de pluie.`
+      : "Les données météo sont en cours de récupération.";
+  } else {
+    reply = `Commande reçue : « ${text} ». Prêt pour transmission au serveur Python / OpenAI.`;
+  }
+
+  feed.innerHTML += `<div class="bubble bot">${reply}</div>`;
+  feed.scrollTop = feed.scrollHeight;
+  speakResponse(reply);
+}
+
+// ============================================================
+// 10. PRÉSENCE ENTRÉE, API CONFIG & HORLOGE
+// ============================================================
+function simulatePresence() {
+  const h = new Date().toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+  document.getElementById('presenceHour').textContent = h;
+  document.getElementById('presenceAlert').classList.add('active');
+  speakResponse("Attention, une présence est détectée devant la maison.");
+}
+
+function dismissPresence() {
+  document.getElementById('presenceAlert').classList.remove('active');
+}
+
+function saveServerConfig() {
+  state.serverUrl = document.getElementById('serverUrlInput').value.trim().replace(/\/$/, '');
+  localStorage.setItem('marhav_server', state.serverUrl);
+  updateApiDisplay();
+  refreshLocalSensors();
+  showToast("Configuration serveur enregistrée.");
+}
+
+function testApiConnection() {
+  if (!state.serverUrl) {
+    showToast("Renseignez d'abord l'adresse IP du serveur Python dans Paramètres.");
+    showPage('systeme');
+    return;
+  }
+  refreshLocalSensors();
+}
+
+function updateApiDisplay() {
+  const label = state.serverUrl || 'Non définie (Mode autonome actif)';
+  document.getElementById('apiCurrentUrl').textContent = label;
+  document.getElementById('sysServerBadge').textContent = state.serverUrl ? 'URL enregistrée' : 'Mode autonome';
+}
+
+function updateClockAndGreeting() {
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+  const h = now.getHours();
+  document.getElementById('greetingBadge').textContent = h < 12 ? 'Matin' : (h < 18 ? 'Après-midi' : 'Soirée');
+}
+
+// ============================================================
+// 11. BASE DE DONNÉES COMPTES UTILISATEURS (INSCRIPTION & CONNEXION)
+// ============================================================
+const DB_USERS_KEY = 'marhav_db_users_v1';
+const DB_ACTIVE_KEY = 'marhav_active_user_v1';
+
+function getUsersDb() {
+  try {
+    return JSON.parse(localStorage.getItem(DB_USERS_KEY) || '[]');
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveUsersDb(list) {
+  localStorage.setItem(DB_USERS_KEY, JSON.stringify(list));
+}
+
+function getActiveUser() {
+  try {
+    return JSON.parse(localStorage.getItem(DB_ACTIVE_KEY) || 'null');
+  } catch (e) {
+    return null;
+  }
+}
+
+function registerUserAccount() {
+  const name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim().toLowerCase();
+  const city = document.getElementById('regCity').value.trim() || 'Kinshasa';
+  const pass = document.getElementById('regPass').value;
+
+  if (!name || !email) {
+    showToast("Veuillez saisir au moins votre nom et votre adresse e-mail.");
+    return;
+  }
+
+  const users = getUsersDb();
+  const existingIdx = users.findIndex(u => u.email === email);
+  const record = {
+    id: existingIdx >= 0 ? users[existingIdx].id : 'USR-' + Date.now(),
+    name,
+    email,
+    city,
+    hasPassword: Boolean(pass),
+    createdAt: existingIdx >= 0 ? users[existingIdx].createdAt : new Date().toISOString().slice(0, 10)
+  };
+
+  if (existingIdx >= 0) {
+    users[existingIdx] = record;
+  } else {
+    users.push(record);
+  }
+
+  saveUsersDb(users);
+  localStorage.setItem(DB_ACTIVE_KEY, JSON.stringify(record));
+  document.getElementById('regPass').value = '';
+  renderAccountUI();
+  generateDailyReport();
+  showToast(`Compte enregistré et activé pour ${record.name}.`);
+}
+
+function loginStoredUser(id) {
+  const users = getUsersDb();
+  const found = users.find(u => u.id === id);
+  if (!found) return;
+  localStorage.setItem(DB_ACTIVE_KEY, JSON.stringify(found));
+  renderAccountUI();
+  generateDailyReport();
+  showToast(`Session ouverte : ${found.name}`);
+}
+
+function logoutUserAccount() {
+  localStorage.removeItem(DB_ACTIVE_KEY);
+  document.getElementById('regName').value = '';
+  document.getElementById('regEmail').value = '';
+  document.getElementById('regCity').value = '';
+  renderAccountUI();
+  generateDailyReport();
+  showToast("Vous êtes déconnecté (mode Invité).");
+}
+
+function deleteStoredUser(id) {
+  const users = getUsersDb().filter(u => u.id !== id);
+  saveUsersDb(users);
+  const active = getActiveUser();
+  if (active && active.id === id) localStorage.removeItem(DB_ACTIVE_KEY);
+  renderAccountUI();
+  generateDailyReport();
+  showToast("Compte supprimé de la base.");
+}
+
+function openClearDbModal() {
+  document.getElementById('clearDbModal').classList.add('open');
+}
+
+function closeClearDbModal() {
+  document.getElementById('clearDbModal').classList.remove('open');
+}
+
+function confirmClearDatabaseUsers() {
+  localStorage.removeItem(DB_USERS_KEY);
+  localStorage.removeItem(DB_ACTIVE_KEY);
+  closeClearDbModal();
+  renderAccountUI();
+  generateDailyReport();
+  showToast("Base de données locale vidée.");
+}
+
+function exportDatabaseJson() {
+  const payload = {
+    exportedAt: new Date().toISOString(),
+    activeUser: getActiveUser(),
+    users: getUsersDb()
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'marhav-comptes-db.json';
+  a.click();
+  showToast("Exportation marhav-comptes-db.json lancée.");
+}
+
+function renderAccountUI() {
+  const users = getUsersDb();
+  const active = getActiveUser();
+
+  document.getElementById('headerUserName').textContent = active ? active.name : 'Invité';
+  document.getElementById('accountStatusBadge').textContent = active ? `Connecté : ${active.name}` : 'Non connecté';
+  document.getElementById('accountStatusBadge').className = active ? 'win-badge live' : 'win-badge warn';
+  document.getElementById('dbCountBadge').textContent = `${users.length} inscrit${users.length > 1 ? 's' : ''}`;
+
+  if (active) {
+    document.getElementById('regName').value = active.name || '';
+    document.getElementById('regEmail').value = active.email || '';
+    document.getElementById('regCity').value = active.city || '';
+  }
+
+  const listEl = document.getElementById('dbUsersList');
+  if (!users.length) {
+    listEl.innerHTML = `<div class="sub-text">Aucun compte dans la base pour le moment. Remplissez le formulaire à gauche pour créer un compte.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = users.map(u => {
+    const isAct = active && active.id === u.id;
+    return `
+      <div class="row-item">
+        <div>
+          <div class="item-title">${u.name} ${isAct ? '<span class="win-badge live" style="margin-left:6px">Actif</span>' : ''}</div>
+          <div class="item-sub">${u.email} · ${u.city} · Inscrit le ${u.createdAt}</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          ${!isAct ? `<button class="btn" style="padding:4px 9px;font-size:11px" onclick="loginStoredUser('${u.id}')">Activer</button>` : ''}
+          <button class="btn" style="padding:4px 8px;font-size:11px" onclick="deleteStoredUser('${u.id}')">✕</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ============================================================
+// 12. INITIALISATION
+// ============================================================
+(function start() {
+  if (state.serverUrl) document.getElementById('serverUrlInput').value = state.serverUrl;
+  updateApiDisplay();
+  renderAccountUI();
+  setLanguage(state.lang);
+  updateClockAndGreeting();
+  renderPrograms();
+  updateMetersUI();
+  refreshLocalSensors();
+  fetchKinshasaWeather();
+
+  setInterval(updateClockAndGreeting, 15000);
+  setInterval(refreshLocalSensors, 5000);
+  setInterval(fetchKinshasaWeather, 900000);
+  setInterval(generateDailyReport, 60000);
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
